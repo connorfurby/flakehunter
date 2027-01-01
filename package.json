@@ -1,0 +1,30 @@
+{
+  "name": "flakehunter",
+  "version": "1.0.0",
+  "description": "Runs your tests many times and finds the ones that only pass sometimes",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:connorfurby/flakehunter",
+  "bin": {
+    "flakehunter": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc",
+    "test": "node --test test/*.test.ts",
+    "build": "esbuild src/action.ts src/cli.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

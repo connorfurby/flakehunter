@@ -1,0 +1,30 @@
+name: flakehunter
+description: Runs your tests many times and finds the ones that only pass sometimes
+branding: { icon: repeat, color: orange }
+inputs:
+  command:
+    description: Test command. It must write JUnit XML.
+    required: true
+  reports:
+    description: Glob for the JUnit XML files. Matching files are deleted before each run.
+    default: "**/junit*.xml"
+  runs:
+    description: How many times to run the tests
+    default: "10"
+  max-flaky:
+    description: Fail the job if more tests than this are flaky
+    default: "0"
+  timeout-minutes:
+    description: Limit for a single run
+    default: "10"
+  working-directory:
+    description: Where to run the command
+    default: "."
+outputs:
+  flaky-count:
+    description: Number of flaky tests
+  flaky-tests:
+    description: The flaky tests as JSON
+runs:
+  using: node24
+  main: dist/action.js
