@@ -17,3 +17,32 @@ jobs:
       - run: npm run build
       - name: dist must match the source
         run: git diff --exit-code dist
+
+  # Use the action the way a real project would. "sometimes" fails in runs 3 and 6.
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - id: strict
+        uses: ./
+        continue-on-error: true
+        with:
+          command: node test/fixtures/fake-tests.mjs
+          runs: 6
+      - id: lenient
+        uses: ./
+        with:
+          command: node test/fixtures/fake-tests.mjs
+          runs: 6
+          max-flaky: 1
+      - name: The flaky test was found, and failed the strict step only
+        env:
+          OUTCOMES: ${{ steps.strict.outcome }} ${{ steps.lenient.outcome }}
+          COUNT: ${{ steps.strict.outputs.flaky-count }}
+          TESTS: ${{ steps.strict.outputs.flaky-tests }}
+        run: |
+          echo "$OUTCOMES, $COUNT: $TESTS"
+          [ "$OUTCOMES" = "failure success" ]
+          [ "$COUNT" = 1 ]
+          echo "$TESTS" | jq -e '.[0] | (.id | endswith("sometimes")) and .failures == 2 and .passes == 4'
